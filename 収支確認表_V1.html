@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>手取り・税・社保診断ツール（V1）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16233F;
+    --ink-soft:#3C4A66;
+    --paper:#F5F6F2;
+    --panel:#FFFFFF;
+    --line:#D9DCD3;
+    --ledger:#E7EAE2;
+    --accent:#B23A2E;
+    --accent-soft:#F1DEDA;
+    --good:#2F6F5E;
+    --warn-bg:#FBF2DE;
+    --warn-text:#7A5B12;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Noto Sans JP',sans-serif;
+    line-height:1.6;
+  }
+  .wrap{max-width:1040px;margin:0 auto;padding:32px 20px 80px;}
+  header{margin-bottom:28px;}
+  .eyebrow{
+    font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:700;
+    text-transform:uppercase;margin-bottom:6px;
+  }
+  h1{
+    font-family:'Zen Old Mincho',serif;
+    font-size:clamp(24px,4vw,34px);
+    margin:0 0 8px;
+    font-weight:700;
+    letter-spacing:.02em;
+  }
+  .sub{color:var(--ink-soft);font-size:14px;max-width:640px;}
+  .grid{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:start;}
+  @media (max-width:860px){.grid{grid-template-columns:1fr;}}
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:24px 26px;
+  }
+  .panel + .panel{margin-top:20px;}
+  .panel-title{
+    font-size:13px;font-weight:700;color:var(--ink-soft);
+    letter-spacing:.06em;margin:0 0 16px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .panel-title::before{content:'';width:14px;height:1px;background:var(--accent);display:inline-block;}
+  .row{
+    display:flex;justify-content:space-between;align-items:center;gap:14px;
+    padding:12px 0;border-bottom:1px solid var(--ledger);
+  }
+  .row:last-child{border-bottom:none;}
+  .row label{font-size:14px;color:var(--ink);font-weight:500;flex:0 0 auto;}
+  .row .hint{display:block;font-size:11px;color:#8B8F86;font-weight:400;margin-top:2px;}
+  .field{display:flex;align-items:center;gap:6px;}
+  input[type=number],select{
+    font-family:'JetBrains Mono',monospace;
+    font-size:14px;font-weight:500;
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:7px 9px;
+    width:110px;
+    text-align:right;
+    background:#FCFCFA;
+    color:var(--ink);
+  }
+  select{text-align:left;width:auto;font-family:'Noto Sans JP',sans-serif;}
+  input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px;}
+  .unit{font-size:12px;color:var(--ink-soft);}
+  .toggle{display:flex;gap:0;border:1px solid var(--line);border-radius:3px;overflow:hidden;}
+  .toggle button{
+    border:none;background:#FCFCFA;color:var(--ink-soft);
+    font-family:'Noto Sans JP',sans-serif;font-size:13px;padding:7px 14px;cursor:pointer;
+  }
+  .toggle button.active{background:var(--ink);color:#fff;}
+  .dep-list{display:flex;flex-direction:column;gap:10px;margin-top:8px;}
+  .dep-item{
+    display:grid;grid-template-columns:1fr 90px 1fr auto;gap:8px;align-items:center;
+    background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:8px 10px;
+  }
+  .dep-item select, .dep-item input{width:100%;}
+  .dep-item .del{
+    border:none;background:none;color:var(--accent);font-size:16px;cursor:pointer;padding:0 4px;
+  }
+  .add-btn{
+    margin-top:10px;font-size:13px;color:var(--accent);background:none;border:1px dashed var(--accent);
+    border-radius:3px;padding:8px 14px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;
+  }
+  .checkline{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--ink-soft);margin-top:14px;}
+  .cta{
+    margin-top:22px;width:100%;padding:14px;border:none;border-radius:3px;
+    background:var(--ink);color:#fff;font-size:15px;font-weight:700;letter-spacing:.05em;
+    cursor:pointer;font-family:'Noto Sans JP',sans-serif;
+  }
+  .cta:hover{background:var(--accent);}
+
+  /* 結果パネル */
+  .result-panel{position:relative;overflow:hidden;}
+  .stamp{
+    position:absolute;top:18px;right:18px;width:64px;height:64px;border-radius:50%;
+    border:2.5px solid var(--accent);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Zen Old Mincho',serif;font-size:13px;font-weight:700;letter-spacing:.1em;
+    transform:rotate(-11deg) scale(.6);opacity:0;
+    transition:transform .45s cubic-bezier(.2,1.4,.4,1), opacity .3s;
+    writing-mode:vertical-rl;
+    padding:6px 0;
+  }
+  .stamp.show{transform:rotate(-11deg) scale(1);opacity:.9;}
+  .headline{margin-bottom:18px;}
+  .headline .label{font-size:12px;color:var(--ink-soft);letter-spacing:.05em;}
+  .headline .value{
+    font-family:'JetBrains Mono',monospace;font-weight:700;
+    font-size:40px;color:var(--good);line-height:1.1;margin-top:4px;
+  }
+  .headline .value span{font-size:16px;font-weight:500;margin-left:4px;color:var(--ink-soft);}
+  .breakdown{display:flex;flex-direction:column;}
+  .breakdown .brow{
+    display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--ledger);
+    font-size:13px;
+  }
+  .breakdown .brow:last-child{border-bottom:none;}
+  .breakdown .bval{font-family:'JetBrains Mono',monospace;font-weight:600;}
+  .brow.clickable{cursor:pointer;user-select:none;}
+  .brow.clickable .bkey{display:flex;align-items:center;gap:5px;}
+  .brow.clickable .chevron{
+    font-size:10px;color:var(--ink-soft);transition:transform .2s;display:inline-block;
+  }
+  .brow.clickable.open .chevron{transform:rotate(90deg);}
+  .sub-breakdown{
+    max-height:0;overflow:hidden;transition:max-height .25s ease;
+  }
+  .sub-breakdown.open{max-height:200px;}
+  .sub-breakdown .srow{
+    display:flex;justify-content:space-between;padding:6px 0 6px 16px;font-size:12px;color:var(--ink-soft);
+    border-bottom:1px dashed var(--ledger);
+  }
+  .sub-breakdown .srow .sval{font-family:'JetBrains Mono',monospace;}
+  .warn{
+    margin-top:16px;background:var(--warn-bg);color:var(--warn-text);
+    border-radius:3px;padding:12px 14px;font-size:12.5px;line-height:1.6;
+  }
+  .note{margin-top:18px;font-size:11.5px;color:#8B8F86;line-height:1.7;}
+  .placeholder{color:#9CA098;font-size:13px;padding:30px 0;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">V1 &mdash; 収支確認表</div>
+    <h1>手取り・税・社保診断ツール</h1>
+    <p class="sub">額面年収など最小限の情報から、社会保険料・所得税・住民税・手取りを概算します。予測ではなく、早めに気づくための診断ツールです。</p>
+  </header>
+
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <p class="panel-title">基本情報</p>
+        <div class="row">
+          <label>額面年収（本業）<span class="hint">賞与込み</span></label>
+          <div class="field"><input type="number" id="nenshu" value="500" min="0"><span class="unit">万円</span></div>
+        </div>
+        <div class="row">
+          <label>年齢</label>
+          <div class="field"><input type="number" id="age" value="40" min="15" max="99"><span class="unit">歳</span></div>
+        </div>
+        <div class="row">
+          <label>配偶者</label>
+          <div class="toggle" id="haigushaToggle">
+            <button type="button" data-v="none" class="active">なし</button>
+            <button type="button" data-v="yes">あり</button>
+          </div>
+        </div>
+        <div class="row" id="haigushaNenshuRow" style="display:none;">
+          <label>配偶者の年収</label>
+          <div class="field"><input type="number" id="haigushaNenshu" value="0" min="0"><span class="unit">万円</span></div>
+        </div>
+        <div class="row">
+          <label>iDeCo年間拠出額<span class="hint">任意</span></label>
+          <div class="field"><input type="number" id="ideco" value="0" min="0"><span class="unit">万円</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <p class="panel-title">扶養家族</p>
+        <div class="dep-list" id="depList"></div>
+        <button type="button" class="add-btn" id="addDep">＋ 扶養家族を追加</button>
+        <div class="checkline">
+          <input type="checkbox" id="otherIncome" style="margin-top:3px;">
+          <label for="otherIncome">不動産・配当・譲渡・事業などの他の所得がある（この診断には含まれません）</label>
+        </div>
+      </div>
+
+      <button class="cta" id="calcBtn">診断する</button>
+    </div>
+
+    <div class="panel result-panel">
+      <div class="stamp" id="stamp">診断済</div>
+      <p class="panel-title">診断結果</p>
+      <div id="resultBody">
+        <p class="placeholder">左の項目を入力して「診断する」を押してください</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">
+    本ツールの税額・社会保険料は概算です。実際の金額は控除の適用状況や自治体・加入保険組合により異なります。正式な金額は源泉徴収票・住民税決定通知書等でご確認ください。住民税は前年の所得に基づいて計算される税金のため、収入が大きく変わった年は実際の課税額と異なる場合があります。／不動産・配当・譲渡・事業所得、副業、年金は本診断の対象外です（V1.1で対応予定）。
+  </p>
+</div>
+
+<script>
+// ===== パラメータ（tax_params_2026.json V1で使用する範囲を移植） =====
+const PARAMS = {
+  給与所得控除: {
+    テーブル: [
+      { 収入上限: 2200000, 控除額: 740000 },
+      { 収入下限: 2200001, 収入上限: 3600000, 計算式: (n)=> n*0.30+80000 },
+      { 収入下限: 3600001, 収入上限: 6600000, 計算式: (n)=> n*0.20+440000 },
+      { 収入下限: 6600001, 収入上限: 8500000, 計算式: (n)=> n*0.10+1100000 },
+      { 収入下限: 8500001, 控除額: 1950000 },
+    ]
+  },
+  基礎控除: [
+    { 上限: 4890000, 額: 1040000 },
+    { 下限: 4890001, 上限: 6550000, 額: 670000 },
+    { 下限: 6550001, 上限: 23500000, 額: 620000 },
+    { 下限: 23500001, 額: 0 },
+  ],
+  配偶者控除: {
+    所得要件: 620000,
+    一般: 380000,
+    特別控除表: [
+      { 下限: 620001, 上限: 950000, c900: 380000, c950: 260000, c1000: 130000 },
+      { 下限: 950001, 上限: 1000000, c900: 360000, c950: 240000, c1000: 120000 },
+      { 下限: 1000001, 上限: 1050000, c900: 310000, c950: 210000, c1000: 110000 },
+      { 下限: 1050001, 上限: 1100000, c900: 260000, c950: 180000, c1000: 90000 },
+      { 下限: 1100001, 上限: 1150000, c900: 210000, c950: 140000, c1000: 70000 },
+      { 下限: 1150001, 上限: 1200000, c900: 160000, c950: 110000, c1000: 60000 },
+      { 下限: 1200001, 上限: 1250000, c900: 110000, c950: 80000, c1000: 40000 },
+      { 下限: 1250001, 上限: 1300000, c900: 60000, c950: 40000, c1000: 20000 },
+      { 下限: 1300001, 上限: 1330000, c900: 30000, c950: 20000, c1000: 10000 },
+    ]
+  },
+  扶養控除: { c0_15:0, c16_18:380000, c19_22:630000, c23plus:380000, oya70doukyo:580000, oya70betsu:480000 },
+  所得税速算表: [
+    { 上限: 1949000, 税率:0.05, 控除:0 },
+    { 下限: 1950000, 上限: 3299000, 税率:0.10, 控除:97500 },
+    { 下限: 3300000, 上限: 6949000, 税率:0.20, 控除:427500 },
+    { 下限: 6950000, 上限: 8999000, 税率:0.23, 控除:636000 },
+    { 下限: 9000000, 上限: 17999000, 税率:0.33, 控除:1536000 },
+    { 下限: 18000000, 上限: 39999000, 税率:0.40, 控除:2796000 },
+    { 下限: 40000000, 税率:0.45, 控除:4796000 },
+  ],
+  復興税率: 0.021,
+  住民税: {
+    税率: 0.10, 均等割: 5000,
+    基礎控除: 430000,
+    扶養控除: { c0_15:0, c16_18:330000, c19_22:450000, c23plus:330000, oya70doukyo:450000, oya70betsu:380000 },
+    配偶者控除: { 一般: 330000, 満額: 330000 },
+  },
+  社保: { kenkou:0.0990, kaigo:0.0162, kousei:0.183, koyou:0.0050 },
+};
+
+// ===== 計算ロジック =====
+const manToEn = m => Math.round(m*10000);
+const enToMan = e => Math.round(e/1000)/10;
+const chopSen = e => Math.floor(e/1000)*1000;
+
+function calcShakaiHoken(nenshuMan, age){
+  const en = manToEn(nenshuMan);
+  const s = PARAMS.社保;
+  const kenkou = en*s.kenkou*0.5;
+  const kaigo = (age>=40&&age<65)? en*s.kaigo*0.5 : 0;
+  const kousei = en*s.kousei*0.5;
+  const koyou = en*s.koyou;
+  return {kenkou,kaigo,kousei,koyou,合計:kenkou+kaigo+kousei+koyou};
+}
+function calcKyuyoKoujo(en){
+  for(const row of PARAMS.給与所得控除.テーブル){
+    const joge = row.収入上限 ?? Infinity;
+    if(en<=joge){
+      if(row.控除額!=null) return row.控除額;
+      return Math.round(row.計算式(en));
+    }
+  }
+  return PARAMS.給与所得控除.テーブル.at(-1).控除額;
+}
+function calcKyuyoShotoku(nenshuMan){
+  const en = manToEn(nenshuMan);
+  return Math.max(0, en - calcKyuyoKoujo(en));
+}
+function calcKiso(shotoku){
+  for(const row of PARAMS.基礎控除){
+    const joge = row.上限 ?? Infinity;
+    if(shotoku<=joge) return row.額;
+  }
+  return 0;
+}
+function calcHaigusha(haigushaNenshuMan, honninShotoku, juminzei){
+  if(haigushaNenshuMan==null) return 0;
+  const haiShotoku = calcKyuyoShotoku(haigushaNenshuMan);
+  const manIppan = juminzei? PARAMS.住民税.配偶者控除.一般 : PARAMS.配偶者控除.一般;
+  if(haiShotoku<=PARAMS.配偶者控除.所得要件) return manIppan;
+  if(haiShotoku>1330000) return 0;
+  let col;
+  if(honninShotoku<=9000000) col='c900';
+  else if(honninShotoku<=9500000) col='c950';
+  else if(honninShotoku<=10000000) col='c1000';
+  else return 0;
+  for(const row of PARAMS.配偶者控除.特別控除表){
+    if(haiShotoku>=row.下限 && haiShotoku<=row.上限){
+      const v = row[col];
+      return juminzei ? Math.round(v*(330000/380000)) : v;
+    }
+  }
+  return 0;
+}
+function calcFuyou(deps, juminzei){
+  const t = juminzei? PARAMS.住民税.扶養控除 : PARAMS.扶養控除;
+  let goukei = 0;
+  for(const d of deps){
+    let g=0;
+    if(d.kubun==='kodomo'){
+      if(d.age<=15) g=0;
+      else if(d.age<=18) g=t.c16_18;
+      else if(d.age<=22) g=t.c19_22;
+      else g=t.c23plus;
+    } else {
+      if(d.age<70) g=t.c23plus;
+      else if(d.doukyo) g=t.oya70doukyo;
+      else g=t.oya70betsu;
+    }
+    goukei+=g;
+  }
+  return goukei;
+}
+function calcShotokuzei(shotoku){
+  for(const row of PARAMS.所得税速算表){
+    const joge = row.上限 ?? Infinity;
+    if(shotoku<=joge) return Math.max(0, Math.round(shotoku*row.税率-row.控除));
+  }
+  return 0;
+}
+function calcJuminzei(shotoku){
+  const wari = Math.round(shotoku*PARAMS.住民税.税率);
+  return { 所得割: wari, 均等割: PARAMS.住民税.均等割, 合計: wari+PARAMS.住民税.均等割 };
+}
+
+function calcAll(input){
+  const { nenshuMan, age, haigushaNenshuMan, dependents, idecoMan } = input;
+  const shakaiHoken = calcShakaiHoken(nenshuMan, age);
+  const kyuyoShotoku = calcKyuyoShotoku(nenshuMan);
+  const idecoKoujo = manToEn(idecoMan||0);
+
+  // 所得税
+  const kisoT = calcKiso(kyuyoShotoku);
+  const haiT = calcHaigusha(haigushaNenshuMan, kyuyoShotoku, false);
+  const fuyoT = calcFuyou(dependents, false);
+  const koujoT = kisoT + shakaiHoken.合計 + haiT + fuyoT + idecoKoujo;
+  const kazeiT = Math.max(0, chopSen(kyuyoShotoku - koujoT));
+  const shotokuzeiHonzei = calcShotokuzei(kazeiT);
+  const fukko = Math.round(shotokuzeiHonzei*PARAMS.復興税率);
+  const shotokuzei = shotokuzeiHonzei + fukko;
+
+  // 住民税
+  const kisoJ = PARAMS.住民税.基礎控除;
+  const haiJ = calcHaigusha(haigushaNenshuMan, kyuyoShotoku, true);
+  const fuyoJ = calcFuyou(dependents, true);
+  const koujoJ = kisoJ + shakaiHoken.合計 + haiJ + fuyoJ + idecoKoujo;
+  const kazeiJ = Math.max(0, chopSen(kyuyoShotoku - koujoJ));
+  const juminzei = calcJuminzei(kazeiJ);
+
+  const tedori = manToEn(nenshuMan) - shakaiHoken.合計 - shotokuzei - juminzei.合計;
+
+  let keikoku = null;
+  if(haigushaNenshuMan!=null && manToEn(haigushaNenshuMan) > 1300000){
+    keikoku = "配偶者の年収が130万円を超えています。税制上の配偶者控除の対象でも、社会保険の扶養（130万円の壁）からは外れる可能性があります。2026年10月からは106万円の壁の要件も変わるため、勤務先の社会保険担当にご確認ください。";
+  }
+
+  return {
+    社保: enToMan(shakaiHoken.合計),
+    社保内訳: {
+      健康保険: enToMan(shakaiHoken.kenkou),
+      介護保険: enToMan(shakaiHoken.kaigo),
+      厚生年金: enToMan(shakaiHoken.kousei),
+      雇用保険: enToMan(shakaiHoken.koyou),
+    },
+    所得税: enToMan(shotokuzei),
+    住民税: enToMan(juminzei.合計),
+    手取り: enToMan(tedori),
+    警告: keikoku,
+  };
+}
+
+// ===== UI =====
+let depSeq = 0;
+const depList = document.getElementById('depList');
+function addDepRow(kubun='kodomo', age=10, doukyo=true){
+  const id = 'd'+(depSeq++);
+  const el = document.createElement('div');
+  el.className = 'dep-item';
+  el.dataset.id = id;
+  el.innerHTML = `
+    <select class="dep-kubun">
+      <option value="kodomo" ${kubun==='kodomo'?'selected':''}>子</option>
+      <option value="oya" ${kubun==='oya'?'selected':''}>親・その他</option>
+    </select>
+    <input type="number" class="dep-age" value="${age}" min="0" max="110">
+    <select class="dep-doukyo">
+      <option value="yes" ${doukyo?'selected':''}>同居</option>
+      <option value="no" ${!doukyo?'selected':''}>別居</option>
+    </select>
+    <button type="button" class="del">×</button>`;
+  el.querySelector('.del').addEventListener('click', ()=> el.remove());
+  depList.appendChild(el);
+}
+addDepRow('kodomo', 10, true);
+document.getElementById('addDep').addEventListener('click', ()=> addDepRow());
+
+const haigushaToggle = document.getElementById('haigushaToggle');
+const haigushaNenshuRow = document.getElementById('haigushaNenshuRow');
+haigushaToggle.addEventListener('click', (e)=>{
+  const btn = e.target.closest('button'); if(!btn) return;
+  [...haigushaToggle.children].forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  haigushaNenshuRow.style.display = btn.dataset.v==='yes' ? 'flex' : 'none';
+});
+
+document.getElementById('calcBtn').addEventListener('click', ()=>{
+  const nenshuMan = parseFloat(document.getElementById('nenshu').value)||0;
+  const age = parseInt(document.getElementById('age').value)||0;
+  const hasHaigusha = haigushaToggle.querySelector('.active').dataset.v==='yes';
+  const haigushaNenshuMan = hasHaigusha ? (parseFloat(document.getElementById('haigushaNenshu').value)||0) : null;
+  const idecoMan = parseFloat(document.getElementById('ideco').value)||0;
+  const otherIncome = document.getElementById('otherIncome').checked;
+
+  const dependents = [...depList.children].map(el=>({
+    kubun: el.querySelector('.dep-kubun').value,
+    age: parseInt(el.querySelector('.dep-age').value)||0,
+    doukyo: el.querySelector('.dep-doukyo').value==='yes',
+  }));
+
+  const r = calcAll({ nenshuMan, age, haigushaNenshuMan, dependents, idecoMan });
+
+  const resultBody = document.getElementById('resultBody');
+  resultBody.innerHTML = `
+    <div class="headline">
+      <div class="label">年間手取り収入（概算）</div>
+      <div class="value">${r.手取り.toLocaleString()}<span>万円</span></div>
+    </div>
+    <div class="breakdown">
+      <div class="brow"><span>額面年収</span><span class="bval">${nenshuMan.toLocaleString()} 万円</span></div>
+      <div class="brow clickable" id="shahoRow">
+        <span class="bkey"><span class="chevron">▶</span>社会保険料</span>
+        <span class="bval">− ${r.社保.toLocaleString()} 万円</span>
+      </div>
+      <div class="sub-breakdown" id="shahoDetail">
+        <div class="srow"><span>健康保険</span><span class="sval">− ${r.社保内訳.健康保険.toLocaleString()} 万円</span></div>
+        <div class="srow"><span>介護保険${r.社保内訳.介護保険===0?'（対象外）':''}</span><span class="sval">− ${r.社保内訳.介護保険.toLocaleString()} 万円</span></div>
+        <div class="srow"><span>厚生年金</span><span class="sval">− ${r.社保内訳.厚生年金.toLocaleString()} 万円</span></div>
+        <div class="srow"><span>雇用保険</span><span class="sval">− ${r.社保内訳.雇用保険.toLocaleString()} 万円</span></div>
+      </div>
+      <div class="brow"><span>所得税</span><span class="bval">− ${r.所得税.toLocaleString()} 万円</span></div>
+      <div class="brow"><span>住民税</span><span class="bval">− ${r.住民税.toLocaleString()} 万円</span></div>
+    </div>
+    ${r.警告 ? `<div class="warn">⚠ ${r.警告}</div>` : ''}
+    ${otherIncome ? `<div class="warn">この診断には不動産・配当・譲渡・事業などの所得は含まれていません。別途ご確認ください。</div>` : ''}
+  `;
+  document.getElementById('shahoRow').addEventListener('click', ()=>{
+    document.getElementById('shahoRow').classList.toggle('open');
+    document.getElementById('shahoDetail').classList.toggle('open');
+  });
+  const stamp = document.getElementById('stamp');
+  stamp.classList.remove('show');
+  void stamp.offsetWidth;
+  stamp.classList.add('show');
+});
+</script>
+</body>
+</html>
