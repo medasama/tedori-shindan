@@ -55,6 +55,7 @@
 
   .dep-list{display:flex;flex-direction:column;gap:10px;margin-top:8px;}
   .dep-item{display:grid;grid-template-columns:1fr 90px 1fr auto;gap:8px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:8px 10px;}
+  .dep-item.simple{grid-template-columns:90px 1fr auto;}
   .dep-item select, .dep-item input{width:100%;}
   .dep-item .del{border:none;background:none;color:var(--accent);font-size:16px;cursor:pointer;padding:0 4px;}
   .add-btn{margin-top:10px;font-size:13px;color:var(--accent);background:none;border:1px dashed var(--accent);border-radius:3px;padding:8px 14px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;}
@@ -84,6 +85,23 @@
   .warn{margin-top:16px;background:var(--warn-bg);color:var(--warn-text);border-radius:3px;padding:12px 14px;font-size:12.5px;line-height:1.6;}
   .note{margin-top:18px;font-size:11.5px;color:#8B8F86;line-height:1.7;}
   .placeholder{color:#9CA098;font-size:13px;padding:30px 0;text-align:center;}
+
+  .section-divider{margin:44px 0 24px;padding-top:32px;border-top:1px solid var(--line);}
+  .section-divider .eyebrow{margin-bottom:6px;}
+  .section-divider h2{font-family:'Zen Old Mincho',serif;font-size:22px;margin:0 0 6px;font-weight:700;}
+  .section-divider .sub{margin:0;}
+
+  input.preset{color:#9CA098;}
+  input.preset:focus{color:var(--ink);}
+  input.edited{color:var(--ink);}
+  .preset-tag{font-size:10px;color:#9CA098;margin-left:6px;}
+
+  .subtotal-panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:20px 24px;margin-top:20px;}
+  .subtotal-row{display:flex;justify-content:space-between;align-items:baseline;}
+  .subtotal-row .label{font-size:13px;color:var(--ink-soft);}
+  .subtotal-row .value{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:28px;color:var(--ink);}
+  .subtotal-row .value span{font-size:14px;font-weight:500;color:var(--ink-soft);margin-left:4px;}
+  .subtotal-note{font-size:11.5px;color:#8B8F86;margin-top:6px;line-height:1.6;}
 </style>
 </head>
 <body>
@@ -96,6 +114,79 @@
 
   <div class="grid">
     <div>
+      <div class="panel">
+        <p class="panel-title">基本情報</p>
+        <div class="row">
+          <label>年齢</label>
+          <div class="field"><input type="number" id="age" value="40" min="15" max="99"><span class="unit">歳</span></div>
+        </div>
+        <div class="row">
+          <label>社会保険の種類</label>
+          <div class="toggle" id="shahokenToggle">
+            <button type="button" data-v="shakaihoken" class="active">社保</button>
+            <button type="button" data-v="kokuho">国保</button>
+            <button type="button" data-v="sonota">その他</button>
+          </div>
+        </div>
+        <div id="sonotaRows" style="display:none;">
+          <div class="row">
+            <label>標準報酬月額<span class="hint">特例退職・任意継続の通知書に記載の金額（初期値はパナソニック健保モデル）</span></label>
+            <div class="field"><input type="number" id="sonotaGetsugaku" value="28" min="0"><span class="unit">万円</span></div>
+          </div>
+          <div class="row">
+            <label>健康保険料率<span class="hint">通知書の料率（組合により異なる。目安10.0%）</span></label>
+            <div class="field"><input type="number" id="sonotaRitsu" value="10.0" min="0" step="0.01"><span class="unit">%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <p class="panel-title">配偶者</p>
+        <div class="row">
+          <label>配偶者</label>
+          <div class="toggle" id="haigushaToggle">
+            <button type="button" data-v="none" class="active">なし</button>
+            <button type="button" data-v="yes">あり</button>
+          </div>
+        </div>
+        <div class="row" id="haigushaNenshuRow" style="display:none;">
+          <label>配偶者の年収</label>
+          <div class="field"><input type="number" id="haigushaNenshu" value="0" min="0"><span class="unit">万円</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <p class="panel-title">子・扶養家族</p>
+        <div class="row">
+          <label>子</label>
+          <div class="toggle" id="kodomoToggle">
+            <button type="button" data-v="none" class="active">なし</button>
+            <button type="button" data-v="yes">あり</button>
+          </div>
+        </div>
+        <div id="kodomoSection" style="display:none;">
+          <div class="dep-list" id="kodomoList"></div>
+          <button type="button" class="add-btn" id="addKodomo">＋ 子を追加</button>
+        </div>
+
+        <div class="row" style="margin-top:16px;">
+          <label>その他の扶養家族<span class="hint">親などが扶養に入っている場合</span></label>
+          <div class="toggle" id="oyaToggle">
+            <button type="button" data-v="none" class="active">なし</button>
+            <button type="button" data-v="yes">あり</button>
+          </div>
+        </div>
+        <div id="oyaSection" style="display:none;">
+          <div class="dep-list" id="oyaList"></div>
+          <button type="button" class="add-btn" id="addOya">＋ 扶養家族を追加</button>
+        </div>
+
+        <div class="checkline">
+          <input type="checkbox" id="otherIncome" style="margin-top:3px;">
+          <label for="otherIncome">不動産・配当・譲渡などの他の所得がある（この診断には含まれません）</label>
+        </div>
+      </div>
+
       <div class="panel">
         <p class="panel-title">収入源（該当するものにチェック）</p>
 
@@ -164,53 +255,10 @@
       </div>
 
       <div class="panel">
-        <p class="panel-title">基本情報</p>
-        <div class="row">
-          <label>年齢</label>
-          <div class="field"><input type="number" id="age" value="40" min="15" max="99"><span class="unit">歳</span></div>
-        </div>
-        <div class="row">
-          <label>社会保険の種類</label>
-          <div class="toggle" id="shahokenToggle">
-            <button type="button" data-v="shakaihoken" class="active">社保</button>
-            <button type="button" data-v="kokuho">国保</button>
-            <button type="button" data-v="sonota">その他</button>
-          </div>
-        </div>
-        <div id="sonotaRows" style="display:none;">
-          <div class="row">
-            <label>標準報酬月額<span class="hint">特例退職・任意継続の通知書に記載の金額（初期値はパナソニック健保モデル）</span></label>
-            <div class="field"><input type="number" id="sonotaGetsugaku" value="28" min="0"><span class="unit">万円</span></div>
-          </div>
-          <div class="row">
-            <label>健康保険料率<span class="hint">通知書の料率（組合により異なる。目安10.0%）</span></label>
-            <div class="field"><input type="number" id="sonotaRitsu" value="10.0" min="0" step="0.01"><span class="unit">%</span></div>
-          </div>
-        </div>
-        <div class="row">
-          <label>配偶者</label>
-          <div class="toggle" id="haigushaToggle">
-            <button type="button" data-v="none" class="active">なし</button>
-            <button type="button" data-v="yes">あり</button>
-          </div>
-        </div>
-        <div class="row" id="haigushaNenshuRow" style="display:none;">
-          <label>配偶者の年収</label>
-          <div class="field"><input type="number" id="haigushaNenshu" value="0" min="0"><span class="unit">万円</span></div>
-        </div>
+        <p class="panel-title">その他控除</p>
         <div class="row">
           <label>iDeCo年間拠出額<span class="hint">任意</span></label>
           <div class="field"><input type="number" id="ideco" value="0" min="0"><span class="unit">万円</span></div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <p class="panel-title">扶養家族</p>
-        <div class="dep-list" id="depList"></div>
-        <button type="button" class="add-btn" id="addDep">＋ 扶養家族を追加</button>
-        <div class="checkline">
-          <input type="checkbox" id="otherIncome" style="margin-top:3px;">
-          <label for="otherIncome">不動産・配当・譲渡などの他の所得がある（この診断には含まれません）</label>
         </div>
       </div>
 
@@ -229,6 +277,115 @@
   <p class="note">
     本ツールの税額・社会保険料は概算です。実際の金額は控除の適用状況や自治体・加入保険組合により異なります。正式な金額は源泉徴収票・住民税決定通知書・国民健康保険料決定通知書等でご確認ください。国民健康保険料は芦屋市の令和7年度料率を基にした概算で、令和8年度は「子ども・子育て支援納付金分」の新設により変動する見込みです。芦屋市以外の方には目安精度が落ちます。／副業（給与以外）・不動産・配当・譲渡所得は本診断の対象外です。
   </p>
+
+  <div class="section-divider">
+    <div class="eyebrow">支出確認 &mdash; グループA</div>
+    <h2>正確にわかる支出を確認する</h2>
+    <p class="sub">ローン返済額・保険料など、お手元の書類（返済予定表・保険証券）から転記いただく項目です。一部の保険料は家計調査の平均値を初期値として入れていますので、証券をお持ちであれば書き換えてください。</p>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <p class="panel-title">住居</p>
+        <div class="row">
+          <label>住まいの形態</label>
+          <div class="toggle" id="jukyoToggle">
+            <button type="button" data-v="chintai" class="active">賃貸</button>
+            <button type="button" data-v="loan">持家（ローン中）</button>
+            <button type="button" data-v="kanzai">持家（完済）</button>
+          </div>
+        </div>
+        <div class="row" id="yachinRow">
+          <label>家賃<span class="hint">管理費・共益費込みでも構いません</span></label>
+          <div class="field"><input type="number" id="yachin" value="0" min="0"><span class="unit">万円/月</span></div>
+        </div>
+        <div class="row" id="loanRow" style="display:none;">
+          <label>住宅ローン返済額<span class="hint">返済予定表の月額（ボーナス払いがあれば月割りして加算）</span></label>
+          <div class="field"><input type="number" id="jutakuLoan" value="0" min="0"><span class="unit">万円/月</span></div>
+        </div>
+        <div class="row">
+          <label>火災・地震保険料<span class="hint">統計の平均額を先に入れています。証券があれば書き換えてください</span></label>
+          <div class="field"><input type="number" id="kasaiHoken" class="preset" value="861" min="0"><span class="unit">円/月</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <p class="panel-title">車両費</p>
+        <div class="row">
+          <label>車の所有</label>
+          <div class="toggle" id="carToggle">
+            <button type="button" data-v="nashi" class="active">持っていない</button>
+            <button type="button" data-v="ari">持っている</button>
+          </div>
+        </div>
+        <div id="carRows" style="display:none;">
+          <div class="row">
+            <label>自動車ローン返済額<span class="hint">なければ0</span></label>
+            <div class="field"><input type="number" id="carLoan" value="0" min="0"><span class="unit">万円/月</span></div>
+          </div>
+          <div class="row">
+            <label>自動車税・車検（月割り）<span class="hint">車検費用÷24ヶ月＋自動車税÷12ヶ月の目安</span></label>
+            <div class="field"><input type="number" id="carTax" value="0" min="0"><span class="unit">万円/月</span></div>
+          </div>
+          <div class="row">
+            <label>自動車保険料<span class="hint">統計の平均額（自賠責＋任意）を先に入れています</span></label>
+            <div class="field"><input type="number" id="carHoken" class="preset" value="4308" min="0"><span class="unit">円/月</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <p class="panel-title">保険</p>
+        <div class="row">
+          <label>生命保険・個人年金保険料<span class="hint">保険証券の月額保険料の合計（初期値なし）</span></label>
+          <div class="field"><input type="number" id="seimeiHoken" value="0" min="0"><span class="unit">万円/月</span></div>
+        </div>
+        <div class="row">
+          <label>医療保険料<span class="hint">統計の平均額を先に入れています。証券があれば書き換えてください</span></label>
+          <div class="field"><input type="number" id="iryoHoken" class="preset" value="1831" min="0"><span class="unit">円/月</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <p class="panel-title">教育（授業料）</p>
+        <div id="jugyoryoList"><p class="placeholder" id="jugyoryoPlaceholder">扶養家族に6歳以上のお子さまを登録すると、ここに授業料の入力欄が表示されます</p></div>
+        <div class="note-box">※塾・習い事の費用はここでは聞きません（下の「目安の金額」で概算します）。ここは学校の授業料のみが対象です。</div>
+      </div>
+
+      <button class="cta" id="calcGroupABtn">グループAを集計する</button>
+    </div>
+
+    <div class="panel subtotal-panel">
+      <p class="panel-title">グループA 小計</p>
+      <div id="groupAResult">
+        <p class="placeholder">左の項目を入力して「グループAを集計する」を押してください</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-divider">
+    <div class="eyebrow">支出確認 &mdash; グループB</div>
+    <h2>目安の金額から調整する</h2>
+    <p class="sub">総務省家計調査（世帯人員・年収階級別）から、世帯構成に近い平均値を自動計算して初期値として表示します。ご自身の感覚と違う項目だけ書き換えてください。世帯人員・年収は上の「収入源」「基本情報」「扶養家族」の入力内容から自動判定します。</p>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <p class="panel-title">生活費（目安の金額）</p>
+        <div id="groupBRows"></div>
+        <button class="cta" id="calcGroupBBtn" style="margin-top:16px;">目安の金額を入れる</button>
+      </div>
+    </div>
+    <div class="panel subtotal-panel">
+      <p class="panel-title">グループB 小計</p>
+      <div id="groupBResult">
+        <p class="placeholder">左の「目安の金額を入れる」を押してください</p>
+      </div>
+      <div class="subtotal-note" id="groupBBasis"></div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -425,6 +582,7 @@ function calcAll(input){
     shakaiHoken = k.合計 + kokuminNenkin;
     shahokenNaiyaku = { 医療分:enToMan(k.医療), 支援金分:enToMan(k.支援), 介護分:enToMan(k.介護), 国民年金:enToMan(kokuminNenkin) };
   } else {
+    // その他（特例退職・任意継続）：標準報酬月額×料率×12ヶ月、全額自己負担
     const getsugakuEn = manToEn(sonota.getsugakuMan);
     const kenkou = Math.round(getsugakuEn * (sonota.ritsu/100) * 12);
     const kaigo = (age>=40&&age<65) ? Math.round(getsugakuEn * PARAMS.その他社保_介護保険料率目安 * 12) : 0;
@@ -478,27 +636,66 @@ document.querySelectorAll('.source-head').forEach(head=>{
 });
 
 let depSeq = 0;
-const depList = document.getElementById('depList');
-function addDepRow(kubun='kodomo', age=10, doukyo=true){
+const kodomoList = document.getElementById('kodomoList');
+const oyaList = document.getElementById('oyaList');
+
+function addDepRow(container, kubun, age, doukyo=true){
   const id = 'd'+(depSeq++);
   const el = document.createElement('div');
-  el.className = 'dep-item';
+  el.className = 'dep-item simple';
   el.dataset.id = id;
+  el.dataset.kubun = kubun;
   el.innerHTML = `
-    <select class="dep-kubun">
-      <option value="kodomo" ${kubun==='kodomo'?'selected':''}>子</option>
-      <option value="oya" ${kubun==='oya'?'selected':''}>親・その他</option>
-    </select>
     <input type="number" class="dep-age" value="${age}" min="0" max="110">
     <select class="dep-doukyo">
       <option value="yes" ${doukyo?'selected':''}>同居</option>
       <option value="no" ${!doukyo?'selected':''}>別居</option>
     </select>
     <button type="button" class="del">×</button>`;
-  el.querySelector('.del').addEventListener('click', ()=> el.remove());
-  depList.appendChild(el);
+  el.querySelector('.del').addEventListener('click', ()=> { el.remove(); syncJugyoryoRows(); autoRefreshGroupB(); });
+  container.appendChild(el);
 }
-document.getElementById('addDep').addEventListener('click', ()=> addDepRow());
+
+function getAllDependents(){
+  const fromKodomo = kodomoToggle.querySelector('.active').dataset.v==='yes'
+    ? [...kodomoList.children].map(el=>({ kubun:'kodomo', age: parseInt(el.querySelector('.dep-age').value)||0, doukyo: el.querySelector('.dep-doukyo').value==='yes' }))
+    : [];
+  const fromOya = oyaToggle.querySelector('.active').dataset.v==='yes'
+    ? [...oyaList.children].map(el=>({ kubun:'oya', age: parseInt(el.querySelector('.dep-age').value)||0, doukyo: el.querySelector('.dep-doukyo').value==='yes' }))
+    : [];
+  return [...fromKodomo, ...fromOya];
+}
+
+const kodomoToggle = document.getElementById('kodomoToggle');
+const kodomoSection = document.getElementById('kodomoSection');
+kodomoToggle.addEventListener('click', (e)=>{
+  const btn = e.target.closest('button'); if(!btn) return;
+  [...kodomoToggle.children].forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const on = btn.dataset.v==='yes';
+  kodomoSection.style.display = on ? 'block' : 'none';
+  if(on && kodomoList.children.length===0) addDepRow(kodomoList, 'kodomo', 10);
+  if(!on) kodomoList.innerHTML = '';
+  syncJugyoryoRows();
+  autoRefreshGroupB();
+});
+document.getElementById('addKodomo').addEventListener('click', ()=> { addDepRow(kodomoList, 'kodomo', 10); syncJugyoryoRows(); autoRefreshGroupB(); });
+kodomoList.addEventListener('change', ()=>{ syncJugyoryoRows(); autoRefreshGroupB(); });
+
+const oyaToggle = document.getElementById('oyaToggle');
+const oyaSection = document.getElementById('oyaSection');
+oyaToggle.addEventListener('click', (e)=>{
+  const btn = e.target.closest('button'); if(!btn) return;
+  [...oyaToggle.children].forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const on = btn.dataset.v==='yes';
+  oyaSection.style.display = on ? 'block' : 'none';
+  if(on && oyaList.children.length===0) addDepRow(oyaList, 'oya', 70);
+  if(!on) oyaList.innerHTML = '';
+  autoRefreshGroupB();
+});
+document.getElementById('addOya').addEventListener('click', ()=> { addDepRow(oyaList, 'oya', 70); autoRefreshGroupB(); });
+oyaList.addEventListener('change', autoRefreshGroupB);
 
 const haigushaToggle = document.getElementById('haigushaToggle');
 const haigushaNenshuRow = document.getElementById('haigushaNenshuRow');
@@ -518,6 +715,7 @@ shahokenToggle.addEventListener('click', (e)=>{
   sonotaRows.style.display = btn.dataset.v==='sonota' ? 'block' : 'none';
 });
 
+// 収入源のチェック状態にあわせて社保デフォルトを自動提案（給与のみ→社保、それ以外→国保）
 function autoSuggestShahoken(){
   const kyuyoOn = document.getElementById('has-kyuyo').checked;
   const others = document.getElementById('has-jigyo').checked || document.getElementById('has-zassho').checked || document.getElementById('has-nenkin').checked;
@@ -543,11 +741,7 @@ document.getElementById('calcBtn').addEventListener('click', ()=>{
   const haigushaNenshuMan = hasHaigusha ? (parseFloat(document.getElementById('haigushaNenshu').value)||0) : null;
   const idecoMan = parseFloat(document.getElementById('ideco').value)||0;
   const otherIncome = document.getElementById('otherIncome').checked;
-  const dependents = [...depList.children].map(el=>({
-    kubun: el.querySelector('.dep-kubun').value,
-    age: parseInt(el.querySelector('.dep-age').value)||0,
-    doukyo: el.querySelector('.dep-doukyo').value==='yes',
-  }));
+  const dependents = getAllDependents();
 
   if(!kyuyo.has && !jigyo.has && !zassho.has && !nenkin.has){
     document.getElementById('resultBody').innerHTML = '<p class="placeholder">収入源を1つ以上選択してください</p>';
@@ -595,6 +789,233 @@ document.getElementById('calcBtn').addEventListener('click', ()=>{
   void stamp.offsetWidth;
   stamp.classList.add('show');
 });
+
+// ===== グループA：支出確認 =====
+
+// 住居トグル
+const jukyoToggle = document.getElementById('jukyoToggle');
+const yachinRow = document.getElementById('yachinRow');
+const loanRow = document.getElementById('loanRow');
+jukyoToggle.addEventListener('click', (e)=>{
+  const btn = e.target.closest('button'); if(!btn) return;
+  [...jukyoToggle.children].forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const v = btn.dataset.v;
+  yachinRow.style.display = v==='chintai' ? 'flex' : 'none';
+  loanRow.style.display = v==='loan' ? 'flex' : 'none';
+});
+
+// 車両トグル
+const carToggle = document.getElementById('carToggle');
+const carRows = document.getElementById('carRows');
+carToggle.addEventListener('click', (e)=>{
+  const btn = e.target.closest('button'); if(!btn) return;
+  [...carToggle.children].forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  carRows.style.display = btn.dataset.v==='ari' ? 'block' : 'none';
+});
+
+// プリセット値：編集したら見た目を「確認済み」に切り替える
+document.querySelectorAll('input.preset').forEach(inp=>{
+  inp.addEventListener('input', ()=>{ inp.classList.remove('preset'); inp.classList.add('edited'); });
+});
+
+// 授業料：扶養家族リスト（6〜22歳）から動的に行を生成
+function gakuseiLabel(age){
+  if(age>=6 && age<=11) return '小学校';
+  if(age>=12 && age<=14) return '中学校';
+  if(age>=15 && age<=17) return '高校';
+  if(age>=18 && age<=22) return '大学等';
+  return null;
+}
+function syncJugyoryoRows(){
+  const container = document.getElementById('jugyoryoList');
+  const prevValues = {};
+  container.querySelectorAll('.jugyoryo-input').forEach(inp=>{ prevValues[inp.dataset.depId] = inp.value; });
+
+  const kodomoOn = kodomoToggle.querySelector('.active').dataset.v==='yes';
+  const kids = kodomoOn ? [...kodomoList.children].filter(el=>{
+    const age = parseInt(el.querySelector('.dep-age').value)||0;
+    return gakuseiLabel(age);
+  }) : [];
+
+  if(kids.length===0){
+    container.innerHTML = '<p class="placeholder" id="jugyoryoPlaceholder">扶養家族に6歳以上のお子さまを登録すると、ここに授業料の入力欄が表示されます</p>';
+    return;
+  }
+  container.innerHTML = kids.map(el=>{
+    const depId = el.dataset.id;
+    const age = parseInt(el.querySelector('.dep-age').value)||0;
+    const label = gakuseiLabel(age);
+    const prev = prevValues[depId] ?? 0;
+    return `<div class="row">
+      <label>${label}（${age}歳）の年間授業料</label>
+      <div class="field"><input type="number" class="jugyoryo-input" data-dep-id="${depId}" value="${prev}" min="0"><span class="unit">万円/年</span></div>
+    </div>`;
+  }).join('');
+}
+
+// グループA集計
+document.getElementById('calcGroupABtn').addEventListener('click', ()=>{
+  const jukyo = jukyoToggle.querySelector('.active').dataset.v;
+  let jukyoMan = 0;
+  if(jukyo==='chintai') jukyoMan = parseFloat(document.getElementById('yachin').value)||0;
+  if(jukyo==='loan') jukyoMan = parseFloat(document.getElementById('jutakuLoan').value)||0;
+  const kasaiHokenEn = parseFloat(document.getElementById('kasaiHoken').value)||0;
+
+  const carOn = carToggle.querySelector('.active').dataset.v==='ari';
+  const carLoanMan = carOn ? (parseFloat(document.getElementById('carLoan').value)||0) : 0;
+  const carTaxMan = carOn ? (parseFloat(document.getElementById('carTax').value)||0) : 0;
+  const carHokenEn = carOn ? (parseFloat(document.getElementById('carHoken').value)||0) : 0;
+
+  const seimeiHokenMan = parseFloat(document.getElementById('seimeiHoken').value)||0;
+  const iryoHokenEn = parseFloat(document.getElementById('iryoHoken').value)||0;
+
+  const jugyoryoRows = [...document.querySelectorAll('.jugyoryo-input')].map(inp=>({
+    label: inp.closest('.row').querySelector('label').textContent,
+    nenMan: parseFloat(inp.value)||0,
+  }));
+  const jugyoryoGetsuMan = jugyoryoRows.reduce((s,r)=> s + r.nenMan/12, 0);
+
+  const totalMan = jukyoMan + (kasaiHokenEn/10000) + carLoanMan + carTaxMan + (carHokenEn/10000) + seimeiHokenMan + (iryoHokenEn/10000) + jugyoryoGetsuMan;
+
+  const rows = [];
+  rows.push({label: jukyo==='chintai' ? '家賃' : (jukyo==='loan' ? '住宅ローン返済額' : '住居費（ローンなし）'), val: jukyoMan});
+  rows.push({label:'火災・地震保険料', val: kasaiHokenEn/10000});
+  if(carOn){
+    rows.push({label:'自動車ローン返済額', val: carLoanMan});
+    rows.push({label:'自動車税・車検（月割り）', val: carTaxMan});
+    rows.push({label:'自動車保険料', val: carHokenEn/10000});
+  }
+  rows.push({label:'生命保険・個人年金保険料', val: seimeiHokenMan});
+  rows.push({label:'医療保険料', val: iryoHokenEn/10000});
+  if(jugyoryoRows.length){
+    rows.push({label:'学校授業料（月換算）', val: jugyoryoGetsuMan});
+  }
+
+  const rowsHtml = rows.map(r=>
+    `<div class="brow"><span>${r.label}</span><span class="bval">${r.val.toFixed(2)} 万円</span></div>`
+  ).join('');
+
+  document.getElementById('groupAResult').innerHTML = `
+    <div class="subtotal-row">
+      <span class="label">グループA 月額合計</span>
+      <span class="value">${totalMan.toFixed(2)}<span>万円/月</span></span>
+    </div>
+    <div class="breakdown" style="margin-top:14px;">${rowsHtml}</div>
+    <div class="subtotal-note">火災・地震保険料／自動車保険料／医療保険料は、グループB（目安の金額）側の該当費目からこの金額を差し引いて二重計上を防ぎます。</div>
+  `;
+});
+
+// ===== グループB：統計初期値 =====
+// 総務省「家計調査 家計収支編」2025年（勤労者世帯・全国）月額（円）
+// house: [2人,3人,4人,5人,6人以上]  income: [Ⅰ,Ⅱ,Ⅲ,Ⅳ,Ⅴ]（年間収入五分位階級）
+const PARAMS_B = {
+  '食材費（自炊）': { base:74136, house:[65827,72510,79636,86913,98712], income:[62710,68431,73206,78651,87681] },
+  '外食費':        { base:18681, house:[15688,17766,21843,21876,20958], income:[9849,14066,17331,21210,30949] },
+  '住居（修繕・維持）': { base:7837,  house:[9689,6637,8168,4472,6022],   income:[3789,5826,7832,8948,12790] },
+  '光熱・水道':     { base:24182, house:[21715,24484,25270,26802,33265], income:[22685,23439,24041,24528,26215] },
+  '家具・家事用品':   { base:13850, house:[12307,13997,14729,16189,13531], income:[10287,11845,13880,15111,18125] },
+  '被服及び履物':    { base:11965, house:[9220,11563,14306,14995,15219],  income:[6569,9111,11110,13866,19171] },
+  '保健医療':      { base:14574, house:[14866,15070,14304,12915,13433], income:[11051,11923,14027,15715,20156] },
+  '交通':        { base:7261,  house:[7132,7670,7708,5460,3999],     income:[3183,4124,5879,9371,13750] },
+  '通信':        { base:12907, house:[11325,13179,13662,14271,17953], income:[11353,12203,12595,13564,14818] },
+  '塾・習い事費':    { base:4083,  house:[236,2394,8309,9215,7876],      income:[947,1610,3750,4336,9774] },
+  '教養娯楽':      { base:34058, house:[32128,31481,37823,36544,38401], income:[21151,26526,31587,37080,53945] },
+  'その他消費支出':   { base:56361, house:[61851,60062,50763,44160,43953], income:[34989,43921,50380,62793,89724] },
+};
+const INCOME_BOUNDARY_MAN_GETSU = [43, 54, 66, 91]; // 世帯月収(万円)の五分位境界（概算）
+
+function getHouseholdSizeIndex(){
+  const hasHaigusha = haigushaToggle.querySelector('.active').dataset.v==='yes';
+  const doukyoDeps = getAllDependents().filter(d=>d.doukyo).length;
+  let n = 1 + (hasHaigusha?1:0) + doukyoDeps;
+  n = Math.max(2, Math.min(6, n));
+  return n - 2; // 0=2人 ... 4=6人以上
+}
+function getIncomeQuintileIndex(){
+  const nenshuMan = parseFloat(document.getElementById('nenshu').value)||0;
+  const hasHaigusha = haigushaToggle.querySelector('.active').dataset.v==='yes';
+  const haigushaMan = hasHaigusha ? (parseFloat(document.getElementById('haigushaNenshu').value)||0) : 0;
+  const setaiGetsuMan = (nenshuMan + haigushaMan) / 12;
+  let idx = 0;
+  for(let i=0;i<INCOME_BOUNDARY_MAN_GETSU.length;i++){
+    if(setaiGetsuMan >= INCOME_BOUNDARY_MAN_GETSU[i]) idx = i+1;
+  }
+  return idx; // 0=Ⅰ ... 4=Ⅴ
+}
+const QUINTILE_LABEL = ['Ⅰ（下位20%）','Ⅱ','Ⅲ（中位）','Ⅳ','Ⅴ（上位20%）'];
+
+function groupBInitial(cat, houseIdx, incomeIdx){
+  const p = PARAMS_B[cat];
+  return (p.house[houseIdx] * p.income[incomeIdx]) / p.base;
+}
+
+function hasSpouseNote(){
+  const hasHaigusha = haigushaToggle.querySelector('.active').dataset.v==='yes';
+  return hasHaigusha ? '＋配偶者の年収合算' : 'のみの年収';
+}
+
+// グループB：初回は「目安の金額を入れる」ボタンで生成。
+// 以降は世帯構成・年収の変更に応じて、まだ手を加えていない項目（灰色＝preset）だけ自動更新する。
+// 本人が既に編集した項目（黒字＝edited）は上書きしない。
+let groupBTouched = false;
+function refreshGroupB(){
+  const houseIdx = getHouseholdSizeIndex();
+  const incomeIdx = getIncomeQuintileIndex();
+  const container = document.getElementById('groupBRows');
+
+  if(container.children.length === 0){
+    container.innerHTML = Object.keys(PARAMS_B).map(cat=>{
+      const val = Math.max(0, Math.round(groupBInitial(cat, houseIdx, incomeIdx)));
+      const id = 'gb_'+cat.replace(/[^a-zA-Z0-9]/g,'');
+      return `<div class="row">
+        <label>${cat}</label>
+        <div class="field"><input type="number" class="preset groupb-input" id="${id}" data-cat="${cat}" value="${val}" min="0"><span class="unit">円/月</span></div>
+      </div>`;
+    }).join('');
+    container.querySelectorAll('input.preset').forEach(inp=>{
+      inp.addEventListener('input', ()=>{ inp.classList.remove('preset'); inp.classList.add('edited'); });
+    });
+  } else {
+    container.querySelectorAll('input.groupb-input.preset').forEach(inp=>{
+      const cat = inp.dataset.cat;
+      inp.value = Math.max(0, Math.round(groupBInitial(cat, houseIdx, incomeIdx)));
+    });
+  }
+
+  const rows = [...document.querySelectorAll('.groupb-input')].map(inp=>({
+    label: inp.dataset.cat, valEn: parseFloat(inp.value)||0,
+  }));
+  const totalEn = rows.reduce((s,r)=> s + r.valEn, 0);
+  const totalMan = totalEn / 10000;
+  const rowsHtml = rows.map(r=>
+    `<div class="brow"><span>${r.label}</span><span class="bval">${r.valEn.toLocaleString()} 円</span></div>`
+  ).join('');
+  document.getElementById('groupBResult').innerHTML = `
+    <div class="subtotal-row">
+      <span class="label">グループB 月額合計</span>
+      <span class="value">${totalMan.toFixed(2)}<span>万円/月</span></span>
+    </div>
+    <div class="breakdown" style="margin-top:14px;">${rowsHtml}</div>
+  `;
+  const houseLabel = (houseIdx+2)===6 ? '6人以上' : (houseIdx+2)+'人';
+  document.getElementById('groupBBasis').textContent =
+    `判定した世帯像：${houseLabel}世帯／年収五分位 ${QUINTILE_LABEL[incomeIdx]}（本人${hasSpouseNote()}）を基準に算出しています。世帯構成・年収を変更すると、まだ手を加えていない項目（灰色）だけ自動で更新されます。`;
+}
+
+document.getElementById('calcGroupBBtn').addEventListener('click', ()=>{
+  groupBTouched = true;
+  refreshGroupB();
+});
+
+function autoRefreshGroupB(){
+  if(!groupBTouched) return; // 初回計算前は自動更新しない（明示的にボタンを押してから開始）
+  refreshGroupB();
+}
+document.getElementById('nenshu').addEventListener('input', autoRefreshGroupB);
+document.getElementById('haigushaNenshu').addEventListener('input', autoRefreshGroupB);
+haigushaToggle.addEventListener('click', autoRefreshGroupB);
 </script>
 </body>
 </html>
