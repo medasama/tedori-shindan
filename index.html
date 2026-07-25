@@ -102,6 +102,17 @@
   .subtotal-row .value{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:28px;color:var(--ink);}
   .subtotal-row .value span{font-size:14px;font-weight:500;color:var(--ink-soft);margin-left:4px;}
   .subtotal-note{font-size:11.5px;color:#8B8F86;margin-top:6px;line-height:1.6;}
+
+  .le-table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap;}
+  .le-table th,.le-table td{border:1px solid var(--line);padding:6px 8px;text-align:center;}
+  .le-table th{background:var(--panel);color:var(--ink-soft);font-weight:700;font-size:11px;}
+  .le-table td.le-event{text-align:left;font-size:11.5px;color:var(--accent);white-space:normal;}
+  .le-table td.le-amount{font-family:'JetBrains Mono',monospace;white-space:normal;}
+  .le-zone-mid{background:#FAF7F0;}
+  .le-zone-long{background:#F2F0EC;color:#9CA098;}
+  .le-year-cell{font-weight:700;}
+  .ce-item{display:grid;grid-template-columns:110px 1fr 110px auto;gap:8px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:8px 10px;margin-bottom:8px;}
+  .re-item{display:grid;grid-template-columns:90px 70px 1fr 100px auto;gap:8px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:8px 10px;margin-bottom:8px;}
 </style>
 </head>
 <body>
@@ -152,6 +163,10 @@
         <div class="row" id="haigushaNenshuRow" style="display:none;">
           <label>配偶者の年収</label>
           <div class="field"><input type="number" id="haigushaNenshu" value="0" min="0"><span class="unit">万円</span></div>
+        </div>
+        <div class="row" id="haigushaAgeRow" style="display:none;">
+          <label>配偶者の年齢<span class="hint">ライフイベント表で使用</span></label>
+          <div class="field"><input type="number" id="haigushaAge" value="40" min="15" max="99"><span class="unit">歳</span></div>
         </div>
       </div>
 
@@ -386,6 +401,123 @@
       <div class="subtotal-note" id="groupBBasis"></div>
     </div>
   </div>
+
+  <div class="section-divider">
+    <div class="eyebrow">バランスシート</div>
+    <h2>資産・負債を確認する</h2>
+    <p class="sub">今この時点での資産と負債を書き出します。通帳・証券アプリ・ローン返済予定表など、お手元でわかる範囲で構いません。わからない項目は空欄のままで進められます。</p>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <p class="panel-title">資産</p>
+        <div class="row"><label>現金</label><div class="field"><input type="number" id="bsGenkin" value="0" min="0"><span class="unit">万円</span></div></div>
+        <div class="row"><label>普通預金など<span class="hint">銀行アプリの残高表示</span></label><div class="field"><input type="number" id="bsFutsu" value="0" min="0"><span class="unit">万円</span></div></div>
+        <div class="row"><label>定期性預金</label><div class="field"><input type="number" id="bsTeiki" value="0" min="0"><span class="unit">万円</span></div></div>
+        <div class="row"><label>貯蓄型の保険<span class="hint">保険証券の「解約返戻金早見表」の現在額</span></label><div class="field"><input type="number" id="bsChochikuHoken" value="0" min="0"><span class="unit">万円</span></div></div>
+        <div class="row"><label>株式<span class="hint">証券アプリの評価額</span></label><div class="field"><input type="number" id="bsKabu" value="0" min="0"><span class="unit">万円</span></div></div>
+        <div class="row"><label>債券</label><div class="field"><input type="number" id="bsSaiken" value="0" min="0"><span class="unit">万円</span></div></div>
+        <div class="row"><label>投資信託<span class="hint">証券アプリの評価額</span></label><div class="field"><input type="number" id="bsToshin" value="0" min="0"><span class="unit">万円</span></div></div>
+        <div class="row"><label>その他の投資商品</label><div class="field"><input type="number" id="bsSonotaToshi" value="0" min="0"><span class="unit">万円</span></div></div>
+
+        <div class="row">
+          <label>住宅の時価<span class="hint">任意項目。わからなければ空欄で構いません</span></label>
+          <div class="field"><input type="number" id="bsJutaku" class="preset" value="0" min="0"><span class="unit">万円</span></div>
+        </div>
+        <div class="row">
+          <label>（参考）固定資産税評価額<span class="hint">納税通知書の金額。入力すると時価の目安を自動計算します（評価額×1.4）</span></label>
+          <div class="field"><input type="number" id="bsHyoka" value="0" min="0"><span class="unit">万円</span></div>
+        </div>
+        <div class="note-box">※上記の目安は概算です。より正確な数字が必要な場合は、SUUMOやHOME'Sなどの無料AI査定もご案内できます。</div>
+
+        <div class="row"><label>その他</label><div class="field"><input type="number" id="bsSonota" value="0" min="0"><span class="unit">万円</span></div></div>
+      </div>
+
+      <div class="panel">
+        <p class="panel-title">負債</p>
+        <div class="row"><label>住宅ローン残高<span class="hint">返済予定表の「残高」欄</span></label><div class="field"><input type="number" id="bsJutakuLoan" value="0" min="0"><span class="unit">万円</span></div></div>
+        <div class="row"><label>自動車ローン残高</label><div class="field"><input type="number" id="bsCarLoan" value="0" min="0"><span class="unit">万円</span></div></div>
+        <div class="row"><label>カードローン残高<span class="hint">各社アプリのマイページ</span></label><div class="field"><input type="number" id="bsCardLoan" value="0" min="0"><span class="unit">万円</span></div></div>
+        <div class="row"><label>奨学金残高<span class="hint">日本学生支援機構「スカラネット・パーソナル」</span></label><div class="field"><input type="number" id="bsShogaku" value="0" min="0"><span class="unit">万円</span></div></div>
+        <div class="row"><label>その他</label><div class="field"><input type="number" id="bsFusaiSonota" value="0" min="0"><span class="unit">万円</span></div></div>
+      </div>
+
+      <button class="cta" id="calcBSBtn">バランスシートを集計する</button>
+    </div>
+
+    <div class="panel subtotal-panel">
+      <p class="panel-title">純資産</p>
+      <div id="bsResult">
+        <p class="placeholder">左の項目を入力して「バランスシートを集計する」を押してください</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-divider">
+    <div class="eyebrow">ライフプラン表</div>
+    <h2>今後30年の家族の年齢と将来の見通しを確認する</h2>
+    <p class="sub">本人・配偶者・お子さまの年齢から、入学や七五三などの節目を自動で表示します。短期（〜5年）は具体的な金額、中期（6〜15年）は公立/私立のレンジ、長期（16〜30年）は金額を出さず注意信号のみ表示します。退職・年金・その他の将来の予定は、わかる範囲で任意入力してください。空欄のままなら、その項目は「現状が続く」前提で表示されます。</p>
+  </div>
+
+  <div class="panel">
+    <p class="panel-title">定期的な収支（任意）</p>
+    <div class="row">
+      <label>本人の年金開始年齢</label>
+      <div class="field"><input type="number" id="taishokuAge" value="65" min="0" max="99"><span class="unit">歳</span></div>
+    </div>
+    <div class="row">
+      <label>本人の年金見込額（年額）<span class="hint">ねんきん定期便の見込額。開始年齢から毎年計上し続けます</span></label>
+      <div class="field"><input type="number" id="nenkinMitoshiMan" value="0" min="0"><span class="unit">万円/年</span></div>
+    </div>
+    <div class="row" id="haigushaNenkinRow" style="display:none;">
+      <label>配偶者の年金開始年齢</label>
+      <div class="field"><input type="number" id="haigushaNenkinAge" value="65" min="0" max="99"><span class="unit">歳</span></div>
+    </div>
+    <div class="row" id="haigushaNenkinGakuRow" style="display:none;">
+      <label>配偶者の年金見込額（年額）</label>
+      <div class="field"><input type="number" id="haigushaNenkinMan" value="0" min="0"><span class="unit">万円/年</span></div>
+    </div>
+    <div class="note-box">※50歳未満の方は、ねんきん定期便に将来の見込額がまだ記載されていないことが多いため、無理に埋めず空欄のままで構いません。</div>
+
+    <div id="recurringEventList" style="margin-top:14px;"></div>
+    <button type="button" class="add-btn" id="addRecurringEvent">＋ その他の定期的な項目を追加（再雇用の収入・介護費用など）</button>
+  </div>
+
+  <div class="panel">
+    <p class="panel-title">一時的な収支（任意）</p>
+    <div class="row">
+      <label>本人の退職予定年齢<span class="hint">わからなければ65歳のまま進めて構いません</span></label>
+      <div class="field"><input type="number" id="taishokuAge2" value="65" min="0" max="99"><span class="unit">歳</span></div>
+    </div>
+    <div class="row">
+      <label>本人の退職金見込額<span class="hint">任意。退職予定年に一括で計上します</span></label>
+      <div class="field"><input type="number" id="taishokukinMan" value="0" min="0"><span class="unit">万円</span></div>
+    </div>
+    <div class="row" id="haigushaTaishokuAgeRow" style="display:none;">
+      <label>配偶者の退職予定年齢</label>
+      <div class="field"><input type="number" id="haigushaTaishokuAge" value="65" min="0" max="99"><span class="unit">歳</span></div>
+    </div>
+    <div class="row" id="haigushaTaishokukinRow" style="display:none;">
+      <label>配偶者の退職金見込額</label>
+      <div class="field"><input type="number" id="haigushaTaishokukinMan" value="0" min="0"><span class="unit">万円</span></div>
+    </div>
+    <div class="row">
+      <label>住宅ローン完済予定年齢（本人）<span class="hint">返済予定表の「完済予定日」欄。金利を考慮した自動計算は行わないため、わかる範囲での正確入力にしています</span></label>
+      <div class="field"><input type="number" id="loanPayoffAge" value="" placeholder="不明なら空欄" min="0" max="99"><span class="unit">歳</span></div>
+    </div>
+
+    <div id="customEventList" style="margin-top:14px;"></div>
+    <button type="button" class="add-btn" id="addCustomEvent">＋ その他の一時的な項目を追加（結婚・車の買い替え・満期保険金・介護の初期費用など）</button>
+    <button class="cta" id="calcLifeEventBtn" style="margin-top:16px;">ライフプラン表を作成する</button>
+  </div>
+
+  <div class="panel" id="lifeEventPanel" style="overflow-x:auto;">
+    <p class="panel-title">ライフプラン表（今後30年）</p>
+    <div id="lifeEventResult">
+      <p class="placeholder">上の「ライフイベント表を作成する」を押してください</p>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -459,6 +591,52 @@ const PARAMS = {
   国民年金_年額: 215040,
   その他社保_介護保険料率目安: 0.0162,
 };
+
+// ===== 統計パラメータ（出典の異なる統計値をここに集約。年次更新時はこのブロックだけ編集すればよい） =====
+const PARAMS_TOUKEI = {
+  // 出典：総務省「家計調査 家計収支編」2025年（勤労者世帯・全国）月額（円）
+  // house: [2人,3人,4人,5人,6人以上]  income: [Ⅰ,Ⅱ,Ⅲ,Ⅳ,Ⅴ]（年間収入五分位階級）
+  グループB: {
+    '食材費（自炊）': { base:74136, house:[65827,72510,79636,86913,98712], income:[62710,68431,73206,78651,87681] },
+    '外食費':        { base:18681, house:[15688,17766,21843,21876,20958], income:[9849,14066,17331,21210,30949] },
+    '住居（修繕・維持）': { base:7837,  house:[9689,6637,8168,4472,6022],   income:[3789,5826,7832,8948,12790] },
+    '光熱・水道':     { base:24182, house:[21715,24484,25270,26802,33265], income:[22685,23439,24041,24528,26215] },
+    '家具・家事用品':   { base:13850, house:[12307,13997,14729,16189,13531], income:[10287,11845,13880,15111,18125] },
+    '被服及び履物':    { base:11965, house:[9220,11563,14306,14995,15219],  income:[6569,9111,11110,13866,19171] },
+    '保健医療':      { base:14574, house:[14866,15070,14304,12915,13433], income:[11051,11923,14027,15715,20156] },
+    '交通':        { base:7261,  house:[7132,7670,7708,5460,3999],     income:[3183,4124,5879,9371,13750] },
+    '通信':        { base:12907, house:[11325,13179,13662,14271,17953], income:[11353,12203,12595,13564,14818] },
+    '塾・習い事費':    { base:4083,  house:[236,2394,8309,9215,7876],      income:[947,1610,3750,4336,9774] },
+    '教養娯楽':      { base:34058, house:[32128,31481,37823,36544,38401], income:[21151,26526,31587,37080,53945] },
+    '諸雑費':       { base:26642, house:[25874,27286,27315,24999,25909], income:[17565,21174,24913,29572,39984] },
+    'こづかい':      { base:6744,  house:[6288,6812,7310,6485,5920],     income:[4012,6098,7749,7582,8277] },
+    '交際費':       { base:14944, house:[21408,14260,10516,8934,11085],  income:[10449,12126,13877,16231,22035] },
+    '仕送り金':      { base:566,   house:[669,711,391,360,47],           income:[1362,544,539,331,55] },
+  },
+  // 出典：総務省「家計調査」2025年、世帯月収(万円)換算の五分位境界（概算）
+  年収五分位境界_万円月額: [43, 54, 66, 91],
+  年収五分位ラベル: ['Ⅰ（下位20%）','Ⅱ','Ⅲ（中位）','Ⅳ','Ⅴ（上位20%）'],
+  // 出典：家計調査 品目分類（年間収入五分位階級別）年額の月割り。二重計上防止のためグループAでプリセット表示に使用
+  保険プリセット_円月額: {
+    火災地震保険料: 861,
+    自動車保険料: 4308,
+    医療保険料: 1831,
+  },
+  // 出典：文部科学省「令和5年度子供の学習費調査」（入学時一時費用の目安、円）、七五三は民間調査平均
+  ライフプランイベント: [
+    { ages:[3,5,7], who:'kodomo', label:'七五三', amountPublic:7, amountPrivate:7 },
+    { ages:[6],     who:'kodomo', label:'小学校入学', amountPublic:3.5,  amountPrivate:50.7 },
+    { ages:[12],    who:'kodomo', label:'中学校入学', amountPublic:7.2,  amountPrivate:58.8 },
+    { ages:[15],    who:'kodomo', label:'高校入学',   amountPublic:11.9, amountPrivate:24.2 },
+    { ages:[18],    who:'kodomo', label:'大学入学',   amountPublic:null, amountPrivate:null },
+  ],
+};
+
+// グループAの保険プリセット欄（初期値）をPARAMS_TOUKEIから設定する。
+// HTML側のvalue属性は表示上のフォールバックで、実際の初期値はここで統一管理する。
+document.getElementById('kasaiHoken').value = PARAMS_TOUKEI.保険プリセット_円月額.火災地震保険料;
+document.getElementById('carHoken').value   = PARAMS_TOUKEI.保険プリセット_円月額.自動車保険料;
+document.getElementById('iryoHoken').value  = PARAMS_TOUKEI.保険プリセット_円月額.医療保険料;
 
 // ===== 計算ロジック =====
 const manToEn = m => Math.round(m*10000);
@@ -699,11 +877,22 @@ oyaList.addEventListener('change', autoRefreshGroupB);
 
 const haigushaToggle = document.getElementById('haigushaToggle');
 const haigushaNenshuRow = document.getElementById('haigushaNenshuRow');
+const haigushaAgeRow = document.getElementById('haigushaAgeRow');
+const haigushaNenkinRow = document.getElementById('haigushaNenkinRow');
+const haigushaNenkinGakuRow = document.getElementById('haigushaNenkinGakuRow');
+const haigushaTaishokuAgeRow = document.getElementById('haigushaTaishokuAgeRow');
+const haigushaTaishokukinRow = document.getElementById('haigushaTaishokukinRow');
 haigushaToggle.addEventListener('click', (e)=>{
   const btn = e.target.closest('button'); if(!btn) return;
   [...haigushaToggle.children].forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
-  haigushaNenshuRow.style.display = btn.dataset.v==='yes' ? 'flex' : 'none';
+  const on = btn.dataset.v==='yes';
+  haigushaNenshuRow.style.display = on ? 'flex' : 'none';
+  haigushaAgeRow.style.display = on ? 'flex' : 'none';
+  haigushaNenkinRow.style.display = on ? 'flex' : 'none';
+  haigushaNenkinGakuRow.style.display = on ? 'flex' : 'none';
+  haigushaTaishokuAgeRow.style.display = on ? 'flex' : 'none';
+  haigushaTaishokukinRow.style.display = on ? 'flex' : 'none';
 });
 
 const shahokenToggle = document.getElementById('shahokenToggle');
@@ -908,23 +1097,9 @@ document.getElementById('calcGroupABtn').addEventListener('click', ()=>{
 });
 
 // ===== グループB：統計初期値 =====
-// 総務省「家計調査 家計収支編」2025年（勤労者世帯・全国）月額（円）
-// house: [2人,3人,4人,5人,6人以上]  income: [Ⅰ,Ⅱ,Ⅲ,Ⅳ,Ⅴ]（年間収入五分位階級）
-const PARAMS_B = {
-  '食材費（自炊）': { base:74136, house:[65827,72510,79636,86913,98712], income:[62710,68431,73206,78651,87681] },
-  '外食費':        { base:18681, house:[15688,17766,21843,21876,20958], income:[9849,14066,17331,21210,30949] },
-  '住居（修繕・維持）': { base:7837,  house:[9689,6637,8168,4472,6022],   income:[3789,5826,7832,8948,12790] },
-  '光熱・水道':     { base:24182, house:[21715,24484,25270,26802,33265], income:[22685,23439,24041,24528,26215] },
-  '家具・家事用品':   { base:13850, house:[12307,13997,14729,16189,13531], income:[10287,11845,13880,15111,18125] },
-  '被服及び履物':    { base:11965, house:[9220,11563,14306,14995,15219],  income:[6569,9111,11110,13866,19171] },
-  '保健医療':      { base:14574, house:[14866,15070,14304,12915,13433], income:[11051,11923,14027,15715,20156] },
-  '交通':        { base:7261,  house:[7132,7670,7708,5460,3999],     income:[3183,4124,5879,9371,13750] },
-  '通信':        { base:12907, house:[11325,13179,13662,14271,17953], income:[11353,12203,12595,13564,14818] },
-  '塾・習い事費':    { base:4083,  house:[236,2394,8309,9215,7876],      income:[947,1610,3750,4336,9774] },
-  '教養娯楽':      { base:34058, house:[32128,31481,37823,36544,38401], income:[21151,26526,31587,37080,53945] },
-  'その他消費支出':   { base:56361, house:[61851,60062,50763,44160,43953], income:[34989,43921,50380,62793,89724] },
-};
-const INCOME_BOUNDARY_MAN_GETSU = [43, 54, 66, 91]; // 世帯月収(万円)の五分位境界（概算）
+// グループBの計算・年収五分位判定は、上部の「統計パラメータ」ブロック（PARAMS_TOUKEI）を参照する
+const PARAMS_B = PARAMS_TOUKEI.グループB;
+const INCOME_BOUNDARY_MAN_GETSU = PARAMS_TOUKEI.年収五分位境界_万円月額;
 
 function getHouseholdSizeIndex(){
   const hasHaigusha = haigushaToggle.querySelector('.active').dataset.v==='yes';
@@ -944,7 +1119,7 @@ function getIncomeQuintileIndex(){
   }
   return idx; // 0=Ⅰ ... 4=Ⅴ
 }
-const QUINTILE_LABEL = ['Ⅰ（下位20%）','Ⅱ','Ⅲ（中位）','Ⅳ','Ⅴ（上位20%）'];
+const QUINTILE_LABEL = PARAMS_TOUKEI.年収五分位ラベル;
 
 function groupBInitial(cat, houseIdx, incomeIdx){
   const p = PARAMS_B[cat];
@@ -1016,6 +1191,283 @@ function autoRefreshGroupB(){
 document.getElementById('nenshu').addEventListener('input', autoRefreshGroupB);
 document.getElementById('haigushaNenshu').addEventListener('input', autoRefreshGroupB);
 haigushaToggle.addEventListener('click', autoRefreshGroupB);
+
+// ===== バランスシート =====
+
+// 固定資産税評価額から住宅時価の目安を自動計算（評価額×1.4）。
+// 本人が編集したら以後は上書きしない（他のプリセット項目と同じ挙動）。
+const bsJutaku = document.getElementById('bsJutaku');
+bsJutaku.addEventListener('input', ()=>{ bsJutaku.classList.remove('preset'); bsJutaku.classList.add('edited'); });
+document.getElementById('bsHyoka').addEventListener('input', (e)=>{
+  if(!bsJutaku.classList.contains('preset')) return; // 本人が既に住宅時価を直接編集済みなら上書きしない
+  const hyoka = parseFloat(e.target.value)||0;
+  bsJutaku.value = Math.round(hyoka * 1.4);
+});
+
+document.getElementById('calcBSBtn').addEventListener('click', ()=>{
+  const v = id => document.getElementById(id).value;
+  const asset = {
+    '現金': v('bsGenkin'), '普通預金など': v('bsFutsu'), '定期性預金': v('bsTeiki'),
+    '貯蓄型の保険': v('bsChochikuHoken'), '株式': v('bsKabu'), '債券': v('bsSaiken'),
+    '投資信託': v('bsToshin'), 'その他の投資商品': v('bsSonotaToshi'),
+    '住宅（時価）': v('bsJutaku'), 'その他': v('bsSonota'),
+  };
+  const debt = {
+    '住宅ローン残高': v('bsJutakuLoan'), '自動車ローン残高': v('bsCarLoan'),
+    'カードローン残高': v('bsCardLoan'), '奨学金残高': v('bsShogaku'), 'その他': v('bsFusaiSonota'),
+  };
+  const toNum = v => parseFloat(v)||0;
+  const assetTotal = Object.values(asset).reduce((s,v)=> s+toNum(v), 0);
+  const debtTotal = Object.values(debt).reduce((s,v)=> s+toNum(v), 0);
+  const net = assetTotal - debtTotal;
+
+  const assetRows = Object.entries(asset).filter(([,v])=>toNum(v)>0).map(([k,v])=>
+    `<div class="brow"><span>${k}</span><span class="bval">${toNum(v).toLocaleString()} 万円</span></div>`).join('');
+  const debtRows = Object.entries(debt).filter(([,v])=>toNum(v)>0).map(([k,v])=>
+    `<div class="brow"><span>${k}</span><span class="bval">− ${toNum(v).toLocaleString()} 万円</span></div>`).join('');
+
+  document.getElementById('bsResult').innerHTML = `
+    <div class="subtotal-row">
+      <span class="label">純資産（資産合計 − 負債合計）</span>
+      <span class="value">${net.toLocaleString()}<span>万円</span></span>
+    </div>
+    <div class="breakdown" style="margin-top:14px;">
+      <div class="brow"><span>資産合計</span><span class="bval">${assetTotal.toLocaleString()} 万円</span></div>
+      ${assetRows}
+      <div class="brow" style="margin-top:8px;"><span>負債合計</span><span class="bval">− ${debtTotal.toLocaleString()} 万円</span></div>
+      ${debtRows}
+    </div>
+  `;
+});
+
+// ===== ライフプラン表 =====
+
+// 住宅ローン完済予定年齢の自動計算：バランスシートの残高 ÷（グループAの月次返済額×12）で残り年数を概算。
+// 本人が直接編集したら以後は上書きしない（他のプリセット項目と同じ挙動）。
+const loanPayoffAge = document.getElementById('loanPayoffAge');
+
+// 定期的な「その他」項目（再雇用の収入・介護費用など）：開始年齢・終了年齢（空欄なら30年後まで）・内容・年額
+let reSeq = 0;
+const recurringEventList = document.getElementById('recurringEventList');
+const RECURRING_EVENT_PRESETS = ['再雇用の収入','家賃収入','個人年金保険の受取','介護費用','子への仕送り'];
+function addRecurringEventRow(startAge=60, type='income', label='', amountMan=0){
+  const id = 're'+(reSeq++);
+  const el = document.createElement('div');
+  el.className = 're-item';
+  el.dataset.id = id;
+  const isPreset = RECURRING_EVENT_PRESETS.includes(label);
+  el.innerHTML = `
+    <input type="number" class="re-start" placeholder="開始年齢" value="${startAge}" min="0" max="99">
+    <select class="re-type"><option value="income" ${type==='income'?'selected':''}>収入</option><option value="expense" ${type==='expense'?'selected':''}>支出</option></select>
+    <div class="ce-label-wrap">
+      <select class="re-preset" style="${label && !isPreset ? 'display:none;' : ''}">
+        <option value="">選択してください</option>
+        ${RECURRING_EVENT_PRESETS.map(p=>`<option value="${p}" ${p===label?'selected':''}>${p}</option>`).join('')}
+        <option value="その他" ${label && !isPreset ? 'selected':''}>その他（自由入力）</option>
+      </select>
+      <input type="text" class="re-label" placeholder="内容を入力" value="${label}" style="${label && !isPreset ? '' : 'display:none;'}">
+    </div>
+    <input type="number" class="re-amount" placeholder="年額(万円)" value="${amountMan||''}" min="0">
+    <button type="button" class="del">×</button>`;
+  const presetSelect = el.querySelector('.re-preset');
+  const labelInput = el.querySelector('.re-label');
+  presetSelect.addEventListener('change', ()=>{
+    if(presetSelect.value==='その他'){
+      presetSelect.style.display = 'none';
+      labelInput.style.display = '';
+      labelInput.value = '';
+      labelInput.focus();
+    } else {
+      labelInput.value = presetSelect.value;
+      // 介護費用・家賃収入以外の代表例は収入寄りが多いため、選択に応じて種別も自動で合わせる（本人が後から変更可）
+      const typeSelect = el.querySelector('.re-type');
+      typeSelect.value = (presetSelect.value==='介護費用') ? 'expense' : 'income';
+    }
+  });
+  el.querySelector('.del').addEventListener('click', ()=> el.remove());
+  recurringEventList.appendChild(el);
+}
+document.getElementById('addRecurringEvent').addEventListener('click', ()=> addRecurringEventRow());
+
+// 標準イベント：年齢トリガー。公立/私立の目安（万円）。amountPublic/amountPrivateがnullのものは金額を出さずイベント名のみ。
+// 実体は上部の統計パラメータブロック（PARAMS_TOUKEI.ライフプランイベント）を参照する
+const STANDARD_EVENTS = PARAMS_TOUKEI.ライフプランイベント;
+
+function zoneOf(yearOffset){
+  if(yearOffset<=5) return 'short';
+  if(yearOffset<=15) return 'mid';
+  return 'long';
+}
+
+let ceSeq = 0;
+const customEventList = document.getElementById('customEventList');
+const CUSTOM_EVENT_PRESETS = ['結婚','出産','車の買い替え','住み替え・引っ越し','リフォーム','満期保険金（受取）','介護の初期費用','子への資金援助'];
+function addCustomEventRow(yearOffset=1, label='', amountMan=0){
+  const id = 'ce'+(ceSeq++);
+  const el = document.createElement('div');
+  el.className = 'ce-item';
+  el.dataset.id = id;
+  const isPreset = CUSTOM_EVENT_PRESETS.includes(label);
+  el.innerHTML = `
+    <select class="ce-year">${Array.from({length:30},(_,i)=>i+1).map(n=>`<option value="${n}" ${n===yearOffset?'selected':''}>${n}年後</option>`).join('')}</select>
+    <div class="ce-label-wrap">
+      <select class="ce-preset" style="${label && !isPreset ? 'display:none;' : ''}">
+        <option value="">選択してください</option>
+        ${CUSTOM_EVENT_PRESETS.map(p=>`<option value="${p}" ${p===label?'selected':''}>${p}</option>`).join('')}
+        <option value="その他" ${label && !isPreset ? 'selected':''}>その他（自由入力）</option>
+      </select>
+      <input type="text" class="ce-label" placeholder="内容を入力" value="${label}" style="${label && !isPreset ? '' : 'display:none;'}">
+    </div>
+    <input type="number" class="ce-amount" placeholder="金額(万円・任意)" value="${amountMan||''}" min="0">
+    <button type="button" class="del">×</button>`;
+  const presetSelect = el.querySelector('.ce-preset');
+  const labelInput = el.querySelector('.ce-label');
+  presetSelect.addEventListener('change', ()=>{
+    if(presetSelect.value==='その他'){
+      presetSelect.style.display = 'none';
+      labelInput.style.display = '';
+      labelInput.value = '';
+      labelInput.focus();
+    } else {
+      labelInput.value = presetSelect.value;
+    }
+  });
+  el.querySelector('.del').addEventListener('click', ()=> el.remove());
+  customEventList.appendChild(el);
+}
+document.getElementById('addCustomEvent').addEventListener('click', ()=> addCustomEventRow());
+
+document.getElementById('calcLifeEventBtn').addEventListener('click', ()=>{
+  const thisYear = new Date().getFullYear();
+  const honninAge = parseInt(document.getElementById('age').value)||0;
+  const hasHaigusha = haigushaToggle.querySelector('.active').dataset.v==='yes';
+  const haigushaAgeNow = hasHaigusha ? (parseInt(document.getElementById('haigushaAge').value)||0) : null;
+  const kodomoOn = kodomoToggle.querySelector('.active').dataset.v==='yes';
+  const kodomoAgesNow = kodomoOn ? [...kodomoList.children].map(el=> parseInt(el.querySelector('.dep-age').value)||0) : [];
+
+  const taishokuAge = parseInt(document.getElementById('taishokuAge').value)||65;
+  const nenkinMitoshiMan = parseFloat(document.getElementById('nenkinMitoshiMan').value)||0;
+  const haigushaNenkinAge = hasHaigusha ? (parseInt(document.getElementById('haigushaNenkinAge').value)||65) : null;
+  const haigushaNenkinMan = hasHaigusha ? (parseFloat(document.getElementById('haigushaNenkinMan').value)||0) : 0;
+
+  const taishokuAge2 = parseInt(document.getElementById('taishokuAge2').value)||65;
+  const taishokukinMan = parseFloat(document.getElementById('taishokukinMan').value)||0;
+  const haigushaTaishokuAge = hasHaigusha ? (parseInt(document.getElementById('haigushaTaishokuAge').value)||65) : null;
+  const haigushaTaishokukinMan = hasHaigusha ? (parseFloat(document.getElementById('haigushaTaishokukinMan').value)||0) : 0;
+  const loanPayoffAgeVal = parseInt(document.getElementById('loanPayoffAge').value)||0;
+
+  const customEvents = [...customEventList.querySelectorAll('.ce-item')].map(el=>({
+    yearOffset: parseInt(el.querySelector('.ce-year').value),
+    label: el.querySelector('.ce-label').value.trim(),
+    amountMan: parseFloat(el.querySelector('.ce-amount').value)||0,
+  })).filter(e=>e.label);
+
+  const recurringEvents = [...recurringEventList.querySelectorAll('.re-item')].map(el=>({
+    startAge: parseInt(el.querySelector('.re-start').value)||0,
+    type: el.querySelector('.re-type').value,
+    label: el.querySelector('.re-label').value.trim(),
+    amountMan: parseFloat(el.querySelector('.re-amount').value)||0,
+  })).filter(e=>e.label);
+
+  let headerCols = ['本人'];
+  if(hasHaigusha) headerCols.push('配偶者');
+  kodomoAgesNow.forEach((_,i)=> headerCols.push(`子${i+1}`));
+
+  const rows = [];
+  for(let offset=1; offset<=30; offset++){
+    const year = thisYear + offset;
+    const honninAgeY = honninAge + offset;
+    const haigushaAgeY = hasHaigusha ? haigushaAgeNow + offset : null;
+    const kodomoAgesY = kodomoAgesNow.map(a=> a + offset);
+    const zone = zoneOf(offset);
+
+    const events = [];
+    STANDARD_EVENTS.forEach(ev=>{
+      if(ev.who==='kodomo'){
+        kodomoAgesY.forEach((a,i)=>{
+          if(ev.ages.includes(a)) events.push({ label:`子${i+1} ${ev.label}`, amountPublic:ev.amountPublic, amountPrivate:ev.amountPrivate });
+        });
+      }
+    });
+
+    // 退職（単発）：退職金の入力有無に関わらず、退職予定年には必ずマイルストーンとして表示
+    if(honninAgeY === taishokuAge2){
+      events.push({ label:'本人 退職', amountPublic: taishokukinMan>0?taishokukinMan:null, amountPrivate: taishokukinMan>0?taishokukinMan:null, isIncome:true, isCustom:true });
+    }
+    if(hasHaigusha && haigushaAgeY === haigushaTaishokuAge){
+      events.push({ label:'配偶者 退職', amountPublic: haigushaTaishokukinMan>0?haigushaTaishokukinMan:null, amountPrivate: haigushaTaishokukinMan>0?haigushaTaishokukinMan:null, isIncome:true, isCustom:true });
+    }
+    // 年金収入（継続）：開始年齢以降、見込額が入力されていれば毎年計上
+    if(honninAgeY >= taishokuAge && nenkinMitoshiMan>0){
+      events.push({ label:'本人 年金収入', amountPublic:nenkinMitoshiMan, amountPrivate:nenkinMitoshiMan, isIncome:true, isCustom:true });
+    }
+    if(hasHaigusha && haigushaAgeY >= haigushaNenkinAge && haigushaNenkinMan>0){
+      events.push({ label:'配偶者 年金収入', amountPublic:haigushaNenkinMan, amountPrivate:haigushaNenkinMan, isIncome:true, isCustom:true });
+    }
+    // 住宅ローン完済（単発、金額なしのマイルストーン）
+    if(loanPayoffAgeVal>0 && honninAgeY === loanPayoffAgeVal){
+      events.push({ label:'住宅ローン完済', amountPublic:null, amountPrivate:null, isCustom:true });
+    }
+    // 定期的なその他項目（開始年齢から30年後まで継続、収入/支出を選べる）
+    recurringEvents.forEach(e=>{
+      if(honninAgeY >= e.startAge){
+        events.push({ label:e.label, amountPublic:e.amountMan, amountPrivate:e.amountMan, isIncome:(e.type==='income'), isCustom:true });
+      }
+    });
+
+    customEvents.filter(e=>e.yearOffset===offset).forEach(e=>{
+      events.push({ label:e.label, amountPublic:e.amountMan, amountPrivate:e.amountMan, isCustom:true });
+    });
+
+    rows.push({ year, offset, zone, honninAgeY, haigushaAgeY, kodomoAgesY, events });
+  }
+
+  const zoneClass = z => z==='mid' ? 'le-zone-mid' : (z==='long' ? 'le-zone-long' : '');
+
+  const theadCols = ['年','経過', ...headerCols, 'イベント','金額の目安'].map(c=>`<th>${c}</th>`).join('');
+  const tbodyRows = rows.map(r=>{
+    const ageCells = [`<td>${r.honninAgeY}歳</td>`];
+    if(hasHaigusha) ageCells.push(`<td>${r.haigushaAgeY}歳</td>`);
+    r.kodomoAgesY.forEach(a=> ageCells.push(`<td>${a}歳</td>`));
+
+    const eventLabel = r.events.map(e=>e.label).join('／') || '−';
+
+    let amountCell = '−';
+    if(r.events.length){
+      amountCell = r.events.map(e=>{
+        // 本人入力の確定データ（退職金・年金・追加イベント）は、区分を問わず実額をそのまま表示する
+        if(e.isCustom || e.isIncome){
+          const sign = e.isIncome ? '＋' : (e.isCustom ? '−' : '');
+          const amtText = e.amountPublic==null ? '（金額未入力）' : `${sign}${e.amountPublic}万円`;
+          return `${e.label}: ${amtText}`;
+        }
+        // それ以外（統計ベースの標準イベント）は、短期/中期/長期の区分に応じて出し分ける
+        if(r.zone==='short'){
+          return e.amountPublic==null ? `${e.label}: （金額なし）` : `${e.label}: ${e.amountPublic}万円`;
+        } else if(r.zone==='mid'){
+          if(e.amountPublic==null) return `${e.label}: （金額なし）`;
+          if(e.amountPublic===e.amountPrivate) return `${e.label}: 目安${e.amountPublic}万円`;
+          return `${e.label}: ${e.amountPublic}〜${e.amountPrivate}万円`;
+        } else {
+          return `${e.label}: ⚠ 注意信号（金額は出しません）`;
+        }
+      }).join('<br>');
+    }
+
+    return `<tr class="${zoneClass(r.zone)}">
+      <td class="le-year-cell">${r.year}</td>
+      <td>${r.offset}年後</td>
+      ${ageCells.join('')}
+      <td class="le-event">${eventLabel}</td>
+      <td class="le-amount">${amountCell}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('lifeEventResult').innerHTML = `
+    <table class="le-table"><thead><tr>${theadCols}</tr></thead><tbody>${tbodyRows}</tbody></table>
+    <div class="subtotal-note" style="margin-top:10px;">白背景＝短期（〜5年・金額入り）／クリーム色＝中期（6〜15年・公立〜私立のレンジ）／グレー＝長期（16〜30年・金額は出さず注意信号のみ）</div>
+  `;
+});
 </script>
 </body>
 </html>
